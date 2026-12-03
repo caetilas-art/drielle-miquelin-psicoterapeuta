@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@theme {
+  /* Clínica individual */
+  --color-areia: #f4ece4;
+  --color-superficie: #efe6dd;
+  --color-cafe: #3a2e28;
+  --color-terracota: #a65e3e;
+
+  /* Travessias */
+  --color-noite: #0e2238;
+  --color-noite-2: #15304d;
+  --color-linho: #f3e9df;
+  --color-brasa: #c84b31;
+  --color-ouro: #b8976a;
+
+  /* Pausa contemplativa */
+  --color-crepusculo: #17110d;
+
+  --animate-spin-slow: spin 48s linear infinite;
+}
+
+@theme inline {
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "Courier Prime", "Courier New", ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--color-areia);
+  color: var(--color-cafe);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-terracota) 25%, transparent);
+}
+
+/* Textura de papel muito sutil, sobre a página inteira */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-terracota);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+[data-theme="noite"] :focus-visible {
+  outline-color: var(--color-brasa);
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+@utility stack {
+  display: grid;
+  & > * {
+    grid-area: 1 / 1;
+  }
+}
+
+@utility backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Bordas de papel rasgado para o mural */
+@utility torn-a {
+  clip-path: polygon(
+    0% 3%, 6% 0%, 14% 2%, 22% 0.5%, 31% 2.5%, 40% 0%, 52% 2%, 61% 0.5%, 70% 2.5%, 79% 0%, 88% 2%, 95% 0.5%, 100% 2%,
+    99% 18%, 100% 40%, 99% 62%, 100% 80%,
+    100% 97%, 94% 99%, 87% 96.5%, 80% 99.5%, 72% 97%, 63% 100%, 55% 96.5%, 46% 99%, 38% 96%, 29% 99.5%, 21% 96.5%, 12% 99%, 5% 96%, 0% 98.5%,
+    1% 80%, 0% 55%, 1% 30%
+  );
+}
+
+@utility torn-b {
+  clip-path: polygon(
+    2% 0%, 98% 1%, 100% 6%, 99% 30%, 100% 52%, 99% 74%,
+    100% 92%, 96% 95%, 91% 92%, 86% 97%, 80% 93%, 74% 98%, 67% 94%, 61% 99%, 54% 95%, 47% 100%, 41% 95%, 34% 99%, 27% 94%, 20% 98%, 13% 93%, 7% 97%, 0% 94%,
+    1% 70%, 0% 45%, 1% 20%
+  );
+}
+
+@utility torn-c {
+  clip-path: polygon(
+    0% 5%, 4% 1%, 9% 4%, 15% 0%, 21% 3%, 27% 0.5%, 34% 4%, 41% 1%, 48% 3.5%, 55% 0%, 62% 3%, 69% 0.5%, 76% 4%, 83% 1%, 90% 3.5%, 96% 0%, 100% 3%,
+    100% 50%,
+    100% 96%, 93% 99%, 85% 97%, 77% 100%, 68% 97.5%, 59% 99.5%, 50% 97%, 41% 100%, 32% 97%, 23% 99.5%, 14% 97%, 6% 100%, 0% 97%
+  );
+}
+
+@utility paper-lined {
+  background-color: #f7f3ec;
+  background-image:
+    radial-gradient(circle at 14px 50%, #e8e1d6 5px, transparent 6px),
+    repeating-linear-gradient(to bottom, transparent 0 27px, rgba(80, 110, 150, 0.16) 27px 28px);
+  background-size: 28px 56px, 100% 28px;
+  background-repeat: repeat-y, repeat;
+  background-position: 0 18px, 0 14px;
+}
+
+@utility paper-grid {
+  background-color: #fbfaf6;
+  background-image:
+    linear-gradient(rgba(60, 60, 60, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(60, 60, 60, 0.09) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
