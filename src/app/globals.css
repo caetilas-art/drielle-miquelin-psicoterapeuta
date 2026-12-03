@@ -143,3 +143,26 @@ body::after {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ───────── Fusão das fotos com o fundo (sem cortes retos) ───────── */
+.fade-hero {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 68%, transparent 100%);
+}
+.fade-stage {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 62%, transparent 100%);
+}
+@media (min-width: 768px) {
+  .fade-hero,
+  .fade-stage {
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, #000 34%),
+      linear-gradient(to bottom, transparent 0%, #000 16%, #000 78%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, #000 34%),
+      linear-gradient(to bottom, transparent 0%, #000 16%, #000 78%, transparent 100%);
+    mask-composite: intersect;
+  }
+}

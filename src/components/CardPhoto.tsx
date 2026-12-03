@@ -13,6 +13,7 @@ type Props = {
   focusY?: number;
   sizes?: string;
   preload?: boolean;
+  quality?: number;
   className?: string;
 };
 
@@ -23,6 +24,7 @@ export function CardPhoto({
   focusY = 30,
   sizes = "100vw",
   preload = false,
+  quality = 95,
   className = "",
 }: Props) {
   return (
@@ -34,6 +36,7 @@ export function CardPhoto({
           fill
           sizes={sizes}
           preload={preload}
+          quality={quality}
           className="object-cover"
           style={{ objectPosition: `100% ${focusY}%` }}
         />
