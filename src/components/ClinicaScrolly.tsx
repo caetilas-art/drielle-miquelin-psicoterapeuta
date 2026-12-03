@@ -81,9 +81,10 @@ export function ClinicaScrolly() {
   const [ativo, setAtivo] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
-  const linha = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
-  const zoom = useTransform(scrollYProgress, [0, 1], [1.12, 1]);
-  const deriva = useTransform(scrollYProgress, [0, 1], ["-2%", "2%"]);
+  // Mola leve: acompanha o dedo/rodinha sem atraso perceptível
+  const linha = useSpring(scrollYProgress, { stiffness: 260, damping: 40, mass: 0.25 });
+  const zoom = useTransform(scrollYProgress, [0, 1], [1.08, 1]);
+  const deriva = useTransform(scrollYProgress, [0, 1], ["-1.5%", "1.5%"]);
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     const i = Math.min(ATOS.length - 1, Math.max(0, Math.floor(v * ATOS.length * 0.999)));
@@ -98,19 +99,24 @@ export function ClinicaScrolly() {
     window.scrollTo({ top: top + percurso * ((i + 0.5) / ATOS.length), behavior: "smooth" });
   };
 
+  const rapido = { duration: 0.55, ease: [0.22, 1, 0.36, 1] as const };
+
   return (
-    <section id="clinica" ref={ref} className="relative h-[320vh] bg-areia" aria-labelledby="clinica-titulo">
+    <section id="clinica" ref={ref} className="relative h-[230vh] bg-areia" aria-labelledby="clinica-titulo">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* Palco de imagens */}
-        <div className="absolute inset-x-0 top-0 h-[56svh] overflow-hidden md:inset-y-0 md:left-auto md:h-full md:w-[54vw]">
-          <motion.div style={{ scale: zoom, x: deriva }} className="absolute inset-0">
+        {/* Palco de imagens — máscara fixa dissolve topo, base e lateral no bege */}
+        <div className="fade-stage absolute inset-x-0 top-0 h-[60svh] overflow-hidden md:inset-y-0 md:left-auto md:h-full md:w-[56vw]">
+          <motion.div
+            style={{ scale: zoom, x: deriva }}
+            className="absolute inset-0 will-change-transform"
+          >
             {ATOS.map((a, i) => (
               <motion.div
                 key={a.img}
-                className="absolute inset-0"
+                className="absolute inset-0 will-change-[opacity,transform]"
                 initial={false}
-                animate={{ opacity: i === ativo ? 1 : 0, scale: i === ativo ? 1 : 1.04 }}
-                transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+                animate={{ opacity: i === ativo ? 1 : 0, scale: i === ativo ? 1 : 1.03 }}
+                transition={rapido}
                 aria-hidden={i !== ativo}
               >
                 <CardPhoto
@@ -118,18 +124,20 @@ export function ClinicaScrolly() {
                   alt={a.alt}
                   crop={a.crop}
                   focusY={a.focusY}
-                  sizes="(min-width: 768px) 110vw, 200vw"
+                  sizes="(min-width: 768px) 115vw, 200vw"
                 />
               </motion.div>
             ))}
           </motion.div>
-          <div className="absolute inset-0 bg-linear-to-t from-areia via-areia/10 via-40% to-transparent md:hidden" />
-          <div className="absolute inset-0 hidden bg-linear-to-r from-areia via-areia/50 via-20% to-transparent to-50% md:block" />
+          {/* Véus na cor do fundo */}
+          <div className="absolute inset-x-0 top-0 h-20 bg-linear-to-b from-areia to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-areia to-transparent" />
+          <div className="absolute inset-0 hidden bg-linear-to-r from-areia via-areia/40 via-20% to-transparent to-50% md:block" />
         </div>
 
         {/* Camada editorial */}
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-6 md:justify-center md:px-12 md:pb-0">
-          <div className="rounded-[1.75rem] border border-cafe/5 bg-areia/80 p-6 shadow-[0_30px_80px_-50px_rgba(58,46,40,0.5)] backdrop-blur-md md:max-w-[46vw] md:border-0 md:bg-areia/55 md:p-10 md:shadow-none lg:max-w-[38rem] lg:p-12">
+          <div className="rounded-[1.75rem] bg-areia/90 p-6 shadow-[0_30px_80px_-50px_rgba(58,46,40,0.45)] md:max-w-[46vw] md:bg-transparent md:p-10 md:shadow-none lg:max-w-[38rem] lg:p-12">
             <div className="flex items-center justify-between gap-6">
               <h2 id="clinica-titulo" className="eyebrow text-terracota">
                 A Clínica
@@ -141,7 +149,10 @@ export function ClinicaScrolly() {
 
             {/* Linha terracota que cresce com o progresso */}
             <div className="relative mt-5 h-px w-full bg-cafe/15" aria-hidden="true">
-              <motion.div style={{ scaleX: linha }} className="absolute inset-0 origin-left bg-terracota" />
+              <motion.div
+                style={{ scaleX: linha }}
+                className="absolute inset-0 origin-left bg-terracota will-change-transform"
+              />
             </div>
 
             <div className="stack mt-8 md:mt-12">
@@ -149,14 +160,10 @@ export function ClinicaScrolly() {
                 <motion.blockquote
                   key={a.kicker}
                   initial={false}
-                  animate={{
-                    opacity: i === ativo ? 1 : 0,
-                    y: i === ativo ? 0 : i < ativo ? -24 : 24,
-                    filter: i === ativo ? "blur(0px)" : "blur(6px)",
-                  }}
-                  transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                  animate={{ opacity: i === ativo ? 1 : 0, y: i === ativo ? 0 : i < ativo ? -18 : 18 }}
+                  transition={rapido}
                   aria-hidden={i !== ativo}
-                  className={i === ativo ? "" : "pointer-events-none"}
+                  className={`will-change-[opacity,transform] ${i === ativo ? "" : "pointer-events-none"}`}
                 >
                   <p className="eyebrow mb-5 text-cafe/50">
                     Ato {ROMANOS[i]} — {a.kicker}
@@ -185,7 +192,7 @@ export function ClinicaScrolly() {
                   className="group py-2"
                 >
                   <span
-                    className={`block h-[3px] rounded-full transition-all duration-500 ${
+                    className={`block h-[3px] rounded-full transition-all duration-300 ${
                       i === ativo ? "w-10 bg-terracota" : "w-4 bg-cafe/20 group-hover:bg-cafe/40"
                     }`}
                   />

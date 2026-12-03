@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, MessageCircle, MessagesSquare, NotebookPen, Users } from "lucide-react";
-import { MESSAGES, contactLink } from "@/config/site";
+import { MessageCircle, MessagesSquare, NotebookPen, Users } from "lucide-react";
+import { MESSAGES } from "@/config/site";
 
-type Lado = "teen" | "pais";
+export type Lado = "teen" | "pais";
 
 const PILARES = [
   {
@@ -63,18 +62,23 @@ const CONTEUDO: Record<Lado, { titulo: React.ReactNode; textos: React.ReactNode[
   },
 };
 
-const PASSOS = [
-  { n: "01", titulo: "Entrevista inicial", texto: "Individual e gratuita. O primeiro passo, sem compromisso." },
-  {
-    n: "02",
-    titulo: "Um encontro para conhecer",
-    texto: "Conhecer o adolescente, apresentar a proposta, tirar dúvidas e conversar sobre este momento.",
-  },
-  { n: "03", titulo: "Juntos, avaliamos", texto: "Se o grupo faz sentido para ele ou ela agora." },
-];
+export const MENSAGEM_POR_LADO: Record<Lado, { cta: string; msg: string }> = {
+  teen: { cta: CONTEUDO.teen.cta, msg: CONTEUDO.teen.msg },
+  pais: { cta: CONTEUDO.pais.cta, msg: CONTEUDO.pais.msg },
+};
 
-export function Perspectivas() {
-  const [lado, setLado] = useState<Lado>("teen");
+const lista = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.07, delayChildren: 0.12 } },
+};
+const item = {
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const } },
+};
+
+type Props = { lado: Lado; onChange: (l: Lado) => void };
+
+export function Perspectivas({ lado, onChange: setLado }: Props) {
   const c = CONTEUDO[lado];
 
   return (
@@ -121,7 +125,7 @@ export function Perspectivas() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           >
             <h3 className="font-serif text-[clamp(1.75rem,3vw,2.6rem)] font-medium leading-[1.1] text-linho">{c.titulo}</h3>
             <div className="mt-6 space-y-4 text-[0.98rem] leading-relaxed text-linho/75">
@@ -130,51 +134,44 @@ export function Perspectivas() {
               ))}
             </div>
 
-            <ul className="mt-10 grid gap-x-8 gap-y-7 sm:grid-cols-2">
+            <motion.ul variants={lista} initial="hidden" animate="show" className="mt-10 grid gap-4 sm:grid-cols-2">
               {PILARES.map(({ icone: Icone, nome, ...txt }) => (
-                <li key={nome} className="flex gap-4">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-linho text-noite">
-                    <Icone className="h-5 w-5" strokeWidth={1.4} />
-                  </span>
-                  <div>
-                    <p className="font-serif text-2xl text-linho">
-                      {nome}
-                      <span className="text-brasa">.</span>
-                    </p>
-                    <p className="mt-1 text-sm leading-relaxed text-linho/60">{txt[lado]}</p>
-                  </div>
-                </li>
+                <motion.li
+                  key={nome}
+                  variants={item}
+                  whileHover="ativo"
+                  whileTap="ativo"
+                  whileFocus="ativo"
+                  tabIndex={0}
+                  className="group relative flex cursor-default gap-4 rounded-2xl border border-linho/10 bg-linho/[0.03] p-4 outline-none transition-colors duration-300 hover:border-brasa/60 hover:bg-linho/[0.06] focus-visible:border-brasa/60 active:border-brasa/60"
+                >
+                  <motion.div
+                    variants={{ hidden: { y: 0 }, show: { y: 0 }, ativo: { y: -4 } }}
+                    transition={{ type: "spring", stiffness: 400, damping: 26 }}
+                    className="flex gap-4"
+                  >
+                    <motion.span
+                      variants={{ hidden: { scale: 1, rotate: 0 }, show: { scale: 1, rotate: 0 }, ativo: { scale: 1.1, rotate: -4 } }}
+                      transition={{ type: "spring", stiffness: 420, damping: 18 }}
+                      className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-linho text-noite shadow-[0_10px_24px_-12px_rgba(200,75,49,0.8)] transition-colors duration-300 group-hover:bg-brasa group-hover:text-linho"
+                    >
+                      <Icone className="h-5 w-5" strokeWidth={1.4} />
+                    </motion.span>
+                    <span>
+                      <span className="block font-serif text-2xl text-linho">
+                        {nome}
+                        <span className="text-brasa">.</span>
+                      </span>
+                      <span className="mt-1 block text-sm leading-relaxed text-linho/60 transition-colors group-hover:text-linho/80">
+                        {txt[lado]}
+                      </span>
+                    </span>
+                  </motion.div>
+                </motion.li>
               ))}
-            </ul>
+            </motion.ul>
           </motion.div>
         </AnimatePresence>
-
-        {/* Funil sem atrito */}
-        <div className="mt-12 rounded-[1.75rem] border border-linho/10 bg-linho/[0.04] p-6 md:p-8">
-          <p className="eyebrow text-brasa">Como participar</p>
-          <ol className="mt-6 grid gap-6 md:grid-cols-3">
-            {PASSOS.map((p) => (
-              <li key={p.n}>
-                <span className="font-serif text-3xl italic text-linho/40">{p.n}</span>
-                <p className="mt-1 font-medium text-linho">{p.titulo}</p>
-                <p className="mt-1 text-sm leading-relaxed text-linho/60">{p.texto}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-8 flex flex-col gap-4 border-t border-linho/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-linho/70">
-              <strong className="font-semibold text-linho">Entrevistas iniciais abertas.</strong> Individual e gratuita.
-            </p>
-            <a
-              href={contactLink(c.msg)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-brasa px-6 py-3.5 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-linho transition hover:bg-[#d65a3f]"
-            >
-              {c.cta} <ArrowUpRight className="h-4 w-4" strokeWidth={1.6} />
-            </a>
-          </div>
-        </div>
       </div>
     </div>
   );

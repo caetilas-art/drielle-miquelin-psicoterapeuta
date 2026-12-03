@@ -47,12 +47,23 @@ export function PausaContemplativa() {
     setLinha((prev) => (prev === idx ? prev : idx));
   };
 
+  // O estado do botão espelha o estado real do <video> (inclui mudanças feitas pelo navegador)
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const sync = () => setMudo(v.muted || v.volume === 0);
+    v.addEventListener("volumechange", sync);
+    return () => v.removeEventListener("volumechange", sync);
+  }, []);
+
   const alternarSom = () => {
     const v = videoRef.current;
     if (!v) return;
-    v.muted = !v.muted;
+    v.muted = !mudo;
+    v.volume = 1;
     setMudo(v.muted);
-    if (!v.muted) v.play().catch(() => {});
+    // Um clique do usuário libera o áudio: garante que o vídeo esteja tocando
+    if (!v.muted && v.paused) v.play().catch(() => {});
   };
 
   return (

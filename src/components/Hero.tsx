@@ -11,38 +11,42 @@ const ease = [0.22, 1, 0.36, 1] as const;
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "16%"]);
-  const photoScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.1]);
+  const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "8%"]);
+  const photoScale = useTransform(scrollYProgress, [0, 1], [1.02, 1.12]);
   const textY = useTransform(scrollYProgress, [0, 1], ["0%", "-25%"]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
 
   return (
     <section ref={ref} className="relative isolate min-h-[100svh] overflow-hidden bg-areia" aria-labelledby="hero-titulo">
-      {/* Foto com parallax: no mobile ocupa o topo; no desktop, a metade direita */}
-      <motion.div
-        style={{ y: photoY, scale: photoScale }}
-        className="absolute inset-x-0 top-0 -z-10 h-[58svh] md:inset-y-0 md:left-auto md:h-full md:w-[52vw]"
-      >
+      {/* Foto com parallax: no mobile ocupa o topo; no desktop, a metade direita.
+          A máscara fica num invólucro fixo (não no elemento que se move), assim as
+          bordas superior, inferior e esquerda sempre se dissolvem no bege. */}
+      <div className="fade-hero absolute inset-x-0 top-0 -z-10 h-[60svh] md:inset-y-0 md:left-auto md:h-full md:w-[56vw]">
         <motion.div
-          initial={{ opacity: 0, scale: 1.06 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.8, ease }}
-          className="absolute inset-0"
+          style={{ y: photoY, scale: photoScale }}
+          className="absolute inset-0 will-change-transform"
         >
-          <CardPhoto
-            src="/images/card-1.jpg"
-            alt="Drielle Miquelin sentada em uma poltrona do consultório, com as mãos entrelaçadas, olhando para o lado"
-            crop={0.56}
-            focusY={16}
-            preload
-            sizes="(min-width: 768px) 120vw, 230vw"
-          />
+          <motion.div
+            initial={{ opacity: 0, scale: 1.06 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.8, ease }}
+            className="absolute inset-0"
+          >
+            <CardPhoto
+              src="/images/card-1.jpg"
+              alt="Drielle Miquelin sentada em uma poltrona do consultório, com as mãos entrelaçadas, olhando para o lado"
+              crop={0.56}
+              focusY={16}
+              preload
+              sizes="(min-width: 768px) 128vw, 230vw"
+            />
+          </motion.div>
         </motion.div>
-        {/* Máscara degradê bege que integra a foto ao layout */}
-        <div className="absolute inset-0 bg-linear-to-t from-areia via-areia/0 via-45% to-areia/10 md:hidden" />
+        {/* Véus na cor exata do fundo (#F4ECE4) reforçando a fusão */}
+        <div className="absolute inset-x-0 top-0 h-24 bg-linear-to-b from-areia to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-areia to-transparent" />
         <div className="absolute inset-0 hidden bg-linear-to-r from-areia via-areia/40 via-25% to-transparent to-55% md:block" />
-        <div className="absolute inset-x-0 bottom-0 hidden h-40 bg-linear-to-t from-areia to-transparent md:block" />
-      </motion.div>
+      </div>
 
       <div className="relative mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-end px-6 pb-14 pt-[52svh] md:justify-center md:px-12 md:pb-24 md:pt-32">
         <motion.div style={{ y: textY, opacity: textOpacity }} className="max-w-xl md:max-w-[44vw] lg:max-w-[40rem]">

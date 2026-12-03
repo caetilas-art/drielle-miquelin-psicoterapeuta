@@ -1,19 +1,18 @@
 import { CardPhoto } from "./CardPhoto";
 import { Reveal } from "./Reveal";
-
-const TEMAS = ["Clínica Neo-Reichiana", "Análise Bioenergética", "Corpo", "Vínculo", "Cultura", "Pensamento crítico"];
+import { TemasInterativos } from "./TemasInterativos";
 
 export function Sobre() {
   return (
     <section id="sobre" aria-labelledby="sobre-titulo" className="relative overflow-hidden bg-areia py-24 md:py-36">
       <div className="mx-auto grid max-w-7xl gap-14 px-6 md:grid-cols-[0.9fr_1.1fr] md:items-center md:gap-20 md:px-12">
         <Reveal className="relative">
-          <div className="relative mx-auto aspect-[3/4] w-full max-w-md overflow-hidden rounded-t-[12rem] rounded-b-[1.5rem] bg-superficie">
+          <div className="relative mx-auto aspect-[2/3] w-full max-w-md overflow-hidden rounded-t-[12rem] rounded-b-[1.5rem] bg-superficie">
             <CardPhoto
               src="/images/card-6.jpg"
               alt="Drielle Miquelin sorrindo, sentada em uma poltrona do consultório"
               crop={0.48}
-              focusY={30}
+              focusY={2}
               sizes="(min-width: 768px) 70vw, 180vw"
             />
             <div className="absolute inset-y-0 left-0 w-1/5 bg-linear-to-r from-areia/90 to-transparent" />
@@ -55,16 +54,9 @@ export function Sobre() {
             </div>
           </Reveal>
           <Reveal delay={0.22}>
-            <ul className="mt-10 flex flex-wrap gap-2">
-              {TEMAS.map((t) => (
-                <li
-                  key={t}
-                  className="rounded-full border border-cafe/15 px-4 py-2 text-[0.7rem] font-medium uppercase tracking-[0.16em] text-cafe/70"
-                >
-                  {t}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-10">
+              <TemasInterativos />
+            </div>
           </Reveal>
         </div>
       </div>
